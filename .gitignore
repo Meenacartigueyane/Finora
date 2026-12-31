@@ -1,0 +1,56 @@
+# Maven build output
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+
+# Compiled Java & archives
+*.class
+*.jar
+*.war
+*.ear
+hs_err_pid*
+replay_pid*
+
+# Environment variables, credentials, and secrets
+.env
+.env.*
+!.env.example
+*.local
+db.properties
+local.properties
+application-local.properties
+secrets.*
+*.secret
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Personal database dumps / backups (keep schema SQL scripts tracked)
+*_backup.sql
+*.dump.sql
+*.sql.gz
+
+# Generated PDF reports & logs
+*.pdf
+*.log
+logs/
+
+# IDE & editor files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.factorypath
+
+# OS generated files
+.DS_Store
+Thumbs.db
+Desktop.ini

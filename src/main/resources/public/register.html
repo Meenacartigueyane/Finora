@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create account – Finora</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head>
+<body class="auth-body">
+<section class="auth-card">
+  <div class="auth-brand">Finora</div>
+  <h1>Create your account</h1>
+  <p class="auth-sub">Your transactions, budgets, alerts, and reports stay private to you.</p>
+  <form id="registerForm" class="auth-form" novalidate>
+    <label>Full name<input name="name" type="text" autocomplete="name" maxlength="100" placeholder="Your name" required></label>
+    <label>Email<input name="email" type="email" autocomplete="email" maxlength="255" placeholder="you@example.com" required></label>
+    <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="At least 8 characters" required></label>
+    <label>Confirm password<input name="confirmPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" placeholder="Re-enter your password" required></label>
+    <p id="authError" class="auth-error" role="alert"></p>
+    <button type="submit" id="authSubmit" class="primary auth-btn">Create account</button>
+  </form>
+  <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+</section>
+<script src="auth.js"></script></body></html>

@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in – Finora</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css"></head>
+<body class="auth-body">
+<section class="auth-card">
+  <div class="auth-brand">Finora</div>
+  <h1>Welcome back</h1>
+  <p class="auth-sub">Log in to access your private personal finance dashboard.</p>
+  <form id="loginForm" class="auth-form" novalidate>
+    <label>Email<input name="email" type="email" autocomplete="email" placeholder="you@example.com" required></label>
+    <label>Password<input name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required></label>
+    <p id="authError" class="auth-error" role="alert"></p>
+    <button type="submit" id="authSubmit" class="primary auth-btn">Log in</button>
+  </form>
+  <p class="auth-switch">Don't have an account? <a href="register.html">Create one</a></p>
+</section>
+<script src="auth.js"></script></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finora – Smart Personal Finance Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.441.0/dist/umd/lucide.min.js"></script></head>
+<body class="auth-pending">
+<aside><div class="brand">Finora</div><nav>
+<a href="#dashboard"><i data-lucide="layout-dashboard"></i>Dashboard</a>
+<a href="#income"><i data-lucide="trending-up"></i>Income</a>
+<a href="#expenses"><i data-lucide="wallet"></i>Expenses</a>
+<a href="#transactions"><i data-lucide="list"></i>Transactions</a>
+<a href="#reports"><i data-lucide="pie-chart"></i>Reports</a></nav>
+<div class="user-box"><strong id="userName"></strong><span id="userEmail"></span></div></aside>
+<main>
+<header><h1 id="title"></h1><div class="header-actions"><button id="downloadPdf" type="button" hidden>Download PDF Report</button><button id="add" class="primary">Add transaction</button><button id="logoutBtn" type="button" class="logout-btn">Log out</button></div></header>
+<section id="cards" class="cards"></section>
+<section id="alertsPanel" class="panel" hidden>
+<div class="row alerts-head"><div class="alerts-title"><h2>Smart Spending Alerts</h2><span id="alertsMonth" class="pill"></span><span id="alertsSummary" class="pill" hidden></span></div><button id="addBudget" class="primary">Set budget</button></div>
+<div id="alertBanners" class="alert-banners"></div>
+<div id="budgetsList" class="budgets-grid"></div>
+</section>
+<form id="filters" class="panel filters">
+<label>From<input type="date" name="from"></label><label>To<input type="date" name="to"></label>
+<label>Type<select name="type"><option value="">All types</option><option value="INCOME">Income</option><option value="EXPENSE">Expense</option></select></label>
+<label>Category<select name="category"></select></label><button type="reset">Clear filters</button></form>
+<div id="charts" class="grid">
+<article class="panel"><h2>Income and expenses by month</h2><div class="chart"><canvas id="bar"></canvas></div></article>
+<article class="panel"><div class="row"><h2>Spending by category</h2><input type="month" id="month" aria-label="Month"></div><div class="chart"><canvas id="pie"></canvas></div></article></div>
+<article id="breakdown" class="panel"><h2>Category summary</h2><div id="cats"></div></article>
+<article id="history" class="panel"><h2 id="histTitle"></h2><div class="scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Note</th><th>Type</th><th>Amount</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div></article>
+</main>
+<dialog id="dialog"><form id="form"><h2 id="formTitle"></h2>
+<label>Type<select name="type"><option value="EXPENSE">Expense</option><option value="INCOME">Income</option></select></label>
+<label>Amount (₹)<input name="amount" type="number" step="0.01" min="0.01" required></label>
+<label>Category<select name="category" required></select></label>
+<label>Date<input name="date" type="date" required></label>
+<label>Note<input name="note" maxlength="200" placeholder="Optional"></label>
+<p id="error" role="alert"></p>
+<div class="row"><button type="button" id="cancel">Cancel</button><button class="primary">Save transaction</button></div></form></dialog>
+<dialog id="budgetDialog"><form id="budgetForm"><h2 id="budgetFormTitle"></h2>
+<label>Expense category<select name="category" required></select></label>
+<label>Monthly budget (₹)<input name="monthlyLimit" type="number" step="0.01" min="0.01" required></label>
+<p id="budgetError" role="alert"></p>
+<div class="row"><button type="button" id="budgetCancel">Cancel</button><button class="primary">Save budget</button></div></form></dialog>
+<dialog id="reportDialog"><form id="reportForm"><h2>Download PDF Report</h2>
+<p class="dialog-hint">Select a month and year to generate your Finora monthly financial report.</p>
+<div class="two-col">
+<label>Month<select name="month" required></select></label>
+<label>Year<select name="year" required></select></label>
+</div>
+<p id="reportError" role="alert"></p>
+<div class="row"><button type="button" id="reportCancel">Cancel</button><button id="reportSubmit" class="primary">Download PDF</button></div></form></dialog>
+<div id="toast" role="status"></div>
+<script src="app.js"></script></body></html>
