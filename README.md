@@ -88,5 +88,20 @@ Assumes the `finora` database and `transactions` table are already created in My
 - Reaching **80%** of a category's monthly budget triggers a `WARNING` alert; exceeding **100%** triggers an `EXCEEDED` warning.
 - Alerts appear on the Dashboard (and Expenses view) and refresh automatically whenever any transaction or budget is added, edited, or deleted.
 
-- Optional settings: `DB_URL`, `PORT`, `HOST`, `COOKIE_SECURE=true` (when served behind HTTPS).
+## Deployment (Railway)
+Finora includes `railway.json`, `system.properties` (`java.runtime.version=17`), and `maven-shade-plugin` to build a single executable JAR (`target/finora-1.0.0.jar`).
+
+- **Build command**: `mvn clean package -DskipTests`
+- **Start command**: `java -jar target/finora-1.0.0.jar`
+- **Health check path**: `/api/health`
+- **Required Railway environment variables**:
+  - `DB_URL` — JDBC URL pointing to your Railway MySQL service, e.g. `jdbc:mysql://<host>:<port>/<database>?allowPublicKeyRetrieval=true&serverTimezone=UTC`
+  - `DB_USER` — MySQL username
+  - `DB_PASSWORD` — MySQL password
+  - `COOKIE_SECURE=true` — marks session cookies `Secure` over HTTPS
+  - `HOST=0.0.0.0` (default) and `PORT` (automatically provided by Railway)
+- On startup, Finora checks MySQL connectivity (`SELECT 1`), then safely runs idempotent `CREATE TABLE IF NOT EXISTS` and column/index migrations without deleting existing data.
+
+## Notes
+- Optional local settings: `DB_URL`, `PORT`, `HOST`, `COOKIE_SECURE=true` (when served behind HTTPS).
 - All user data endpoints require a valid server-side session (`FINORA_SESSION` `HttpOnly; SameSite=Lax` cookie). User IDs are always read from the authenticated session, never from request parameters or bodies.

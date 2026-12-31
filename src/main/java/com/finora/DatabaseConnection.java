@@ -42,19 +42,28 @@ public class DatabaseConnection {
     }
 
     /**
-     * Verifies connectivity to MySQL and confirms the existing transactions table is readable.
-     * Does not create or modify the database or any table.
-     *
-     * @return current row count in the transactions table
+     * Verifies connectivity and credentials against MySQL without requiring any
+     * tables to exist yet and without creating or modifying any data.
      */
-    public long verifyConnection() throws SQLException {
-        String sql = "SELECT COUNT(*) FROM transactions";
+    public void verifyConnection() throws SQLException {
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql);
+             PreparedStatement stmt = conn.prepareStatement("SELECT 1");
              ResultSet rs = stmt.executeQuery()) {
             rs.next();
-            return rs.getLong(1);
         }
+    }
+
+    /**
+     * Returns a log-safe JDBC URL with any embedded credentials or query string stripped.
+     */
+    public String getSafeUrl() {
+        String safe = url;
+        int queryIdx = safe.indexOf('?');
+        if (queryIdx >= 0) {
+            safe = safe.substring(0, queryIdx);
+        }
+        safe = safe.replaceAll("//[^/@]+@", "//");
+        return safe;
     }
 
     public String getUrl() {

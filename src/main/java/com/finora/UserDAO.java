@@ -44,6 +44,20 @@ public class UserDAO {
             "    CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE" +
             ")";
 
+    private static final String CREATE_TRANSACTIONS_SQL =
+            "CREATE TABLE IF NOT EXISTS transactions (" +
+            "    id BIGINT AUTO_INCREMENT PRIMARY KEY," +
+            "    user_id BIGINT NULL," +
+            "    type ENUM('INCOME', 'EXPENSE') NOT NULL," +
+            "    amount DECIMAL(12, 2) NOT NULL CHECK (amount > 0)," +
+            "    category VARCHAR(30) NOT NULL," +
+            "    tx_date DATE NOT NULL," +
+            "    note VARCHAR(200) NOT NULL DEFAULT ''," +
+            "    INDEX idx_date (tx_date)," +
+            "    INDEX idx_transactions_user_date (user_id, tx_date)," +
+            "    CONSTRAINT fk_transactions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE" +
+            ")";
+
     private final DatabaseConnection db;
 
     public UserDAO(DatabaseConnection db) {
@@ -51,14 +65,15 @@ public class UserDAO {
     }
 
     /**
-     * Ensures users and user_sessions exist and safely adds user_id columns, indexes,
-     * and foreign keys to existing transactions and category_budgets tables without
+     * Ensures users, user_sessions, and transactions exist and safely adds user_id columns,
+     * indexes, and foreign keys to existing transactions and category_budgets tables without
      * dropping or deleting any existing records.
      */
     public void ensureSchema() throws SQLException {
         try (Connection conn = db.getConnection()) {
             execute(conn, CREATE_USERS_SQL);
             execute(conn, CREATE_SESSIONS_SQL);
+            execute(conn, CREATE_TRANSACTIONS_SQL);
             migrateTransactionsTable(conn);
             migrateCategoryBudgetsTable(conn);
             deleteExpiredSessions(conn);

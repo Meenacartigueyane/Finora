@@ -1,8 +1,7 @@
 -- Multi-user authentication and data isolation migration for Finora.
 -- Preserves existing rows in transactions and category_budgets (does not drop/recreate them).
+-- Run against your selected database (e.g. finora locally or railway on Railway).
 -- Note: UserDAO.ensureSchema() also applies these changes idempotently on server startup.
-
-USE finora;
 
 CREATE TABLE IF NOT EXISTS users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -10,7 +9,7 @@ CREATE TABLE IF NOT EXISTS users (
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(100) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
+) CHARACTER SET utf8mb4;
 
 CREATE TABLE IF NOT EXISTS user_sessions (
     token_hash CHAR(64) PRIMARY KEY,
@@ -20,7 +19,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
     INDEX idx_sessions_user (user_id),
     INDEX idx_sessions_expires (expires_at),
     CONSTRAINT fk_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-);
+) CHARACTER SET utf8mb4;
 
 -- If transactions already exists without user_id, add it safely (nullable so legacy rows are preserved):
 -- ALTER TABLE transactions ADD COLUMN user_id BIGINT NULL;
