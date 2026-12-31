@@ -35,28 +35,31 @@ finora/
         └── app.js
 ```
 
-## Setup & Run (Existing Database)
-Assumes the `finora` database and `transactions` table are already created in MySQL.
+## Local Setup & Run (System-Wide Windows)
+1. Ensure **JDK 17 LTS**, **Maven 3.10.3**, and the **MySQL 8.0 Windows service** (`MySQL80`, Automatic startup) are available to all Windows accounts.
+2. Build the runnable JAR once (as the project owner / admin):
+   ```powershell
+   cd D:\finora\finora
+   mvn clean package -DskipTests
+   ```
+   *(All other Windows users only need Read & Execute access to `D:\finora\finora` and can run the prebuilt JAR without modifying the project folder.)*
+3. Start Finora from any Windows user account using the launcher script (prompts securely for the DB password if `DB_PASSWORD` is not already set — never hardcoded):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File D:\finora\finora\scripts\start-finora.ps1
+   ```
+   *(Use `-CheckDb` to verify MySQL connectivity without starting the server.)*
+4. Or open `D:\finora\finora` in **VS Code** or **Antigravity** and run the **Finora: Run Server** launch configuration / task in `.vscode/`.
+5. Open http://127.0.0.1:7070
 
-1. Ensure JDK 17+, Maven (`mvn`), and MySQL 8 are installed and running.
-2. Set your MySQL credentials in PowerShell:
-   ```powershell
-   cd d:\finora\finora
-   $env:DB_USER="root"
-   $env:DB_PASSWORD="yourpassword"
-   ```
-   *(Optional: `$env:DB_URL="jdbc:mysql://localhost:3306/finora"`, `$env:HOST="127.0.0.1"`, `$env:PORT="7070"`)*
-3. Verify only the MySQL connection:
-   ```powershell
-   mvn compile exec:java "-Dexec.args=--check-db"
-   ```
-4. Run the server:
-   ```powershell
-   mvn compile exec:java
-   ```
-5. Verify in your browser or PowerShell:
-   - Health check: http://127.0.0.1:7070/api/health
-   - App UI: http://127.0.0.1:7070
+### Environment Variables (Never Hardcode Passwords)
+- `DB_URL` — default `jdbc:mysql://localhost:3306/finora`
+- `DB_USER` — default `root` (recommended: use a dedicated `finora_app` MySQL user with privileges only on `finora`)
+- `DB_PASSWORD` — supply via User environment variable or secure interactive prompt
+- `HOST` — default `127.0.0.1` (local-only)
+- `PORT` — default `7070`
+- `COOKIE_SECURE` — default `false` for local HTTP (`true` only behind HTTPS)
+
+On startup, Finora verifies MySQL connectivity (`SELECT 1`), then safely runs idempotent `CREATE TABLE IF NOT EXISTS` and column/index migrations without deleting existing data.
 
 ## API
 | Method | Path | Purpose |
@@ -88,20 +91,6 @@ Assumes the `finora` database and `transactions` table are already created in My
 - Reaching **80%** of a category's monthly budget triggers a `WARNING` alert; exceeding **100%** triggers an `EXCEEDED` warning.
 - Alerts appear on the Dashboard (and Expenses view) and refresh automatically whenever any transaction or budget is added, edited, or deleted.
 
-## Deployment (Railway)
-Finora includes `railway.json`, `system.properties` (`java.runtime.version=17`), and `maven-shade-plugin` to build a single executable JAR (`target/finora-1.0.0.jar`).
-
-- **Build command**: `mvn clean package -DskipTests`
-- **Start command**: `java -jar target/finora-1.0.0.jar`
-- **Health check path**: `/api/health`
-- **Required Railway environment variables**:
-  - `DB_URL` — JDBC URL pointing to your Railway MySQL service, e.g. `jdbc:mysql://<host>:<port>/<database>?allowPublicKeyRetrieval=true&serverTimezone=UTC`
-  - `DB_USER` — MySQL username
-  - `DB_PASSWORD` — MySQL password
-  - `COOKIE_SECURE=true` — marks session cookies `Secure` over HTTPS
-  - `HOST=0.0.0.0` (default) and `PORT` (automatically provided by Railway)
-- On startup, Finora checks MySQL connectivity (`SELECT 1`), then safely runs idempotent `CREATE TABLE IF NOT EXISTS` and column/index migrations without deleting existing data.
-
 ## Notes
-- Optional local settings: `DB_URL`, `PORT`, `HOST`, `COOKIE_SECURE=true` (when served behind HTTPS).
 - All user data endpoints require a valid server-side session (`FINORA_SESSION` `HttpOnly; SameSite=Lax` cookie). User IDs are always read from the authenticated session, never from request parameters or bodies.
+- For multi-user Windows setups, keep `D:\finora\finora` writable only by the owner and Administrators, with Read & Execute for other local users. Standard users can run the prebuilt `target/finora-1.0.0.jar` via `scripts/start-finora.ps1`.

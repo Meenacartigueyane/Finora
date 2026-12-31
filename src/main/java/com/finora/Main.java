@@ -9,7 +9,7 @@ import java.util.Arrays;
  * Entry point for the Finora Personal Finance Tracker backend server.
  */
 public class Main {
-    private static final String DEFAULT_HOST = "0.0.0.0";
+    private static final String DEFAULT_HOST = "127.0.0.1";
     private static final int DEFAULT_PORT = 7070;
 
     public static void main(String[] args) {
