@@ -75,7 +75,7 @@ public class AuthController {
             return;
         }
         String path = ctx.path();
-        if (PUBLIC_API_PATHS.contains(path)) {
+        if (path.startsWith("/api/admin/") || PUBLIC_API_PATHS.contains(path)) {
             return;
         }
         User user = resolveSessionUser(ctx)
@@ -91,6 +91,9 @@ public class AuthController {
         String confirmPassword = req.confirmPassword() == null ? "" : req.confirmPassword();
 
         validateRegistration(name, email, password, confirmPassword);
+        if (AdminAuthService.ADMIN_EMAIL.equals(email)) {
+            throw new IllegalArgumentException("This email address is reserved and cannot be registered.");
+        }
 
         String hash = BCrypt.hashpw(password, BCrypt.gensalt(BCRYPT_ROUNDS));
         User created = userDAO.createUser(name, email, hash);
@@ -112,12 +115,19 @@ public class AuthController {
         }
 
         Optional<UserDAO.UserWithPassword> found = userDAO.findByEmail(email);
-        if (found.isEmpty() || !safeCheckPassword(password, found.get().passwordHash())) {
+        if (found.isEmpty()
+                || found.get().user().isAdmin()
+                || !safeCheckPassword(password, found.get().passwordHash())) {
             ctx.status(401).json(Map.of("message", "Invalid email or password."));
             return;
         }
 
         User user = found.get().user();
+        if (!user.active()) {
+            ctx.status(403).json(Map.of("message", "Your account has been deactivated. Contact the administrator."));
+            return;
+        }
+
         // Always rotate/issue a fresh session token on login to prevent session fixation.
         String oldToken = ctx.cookie(SESSION_COOKIE);
         if (oldToken != null && !oldToken.isBlank()) {

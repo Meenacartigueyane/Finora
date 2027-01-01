@@ -8,6 +8,8 @@ CREATE TABLE IF NOT EXISTS users (
     name VARCHAR(100) NOT NULL,
     email VARCHAR(255) NOT NULL UNIQUE,
     password_hash VARCHAR(100) NOT NULL,
+    role VARCHAR(20) NOT NULL DEFAULT 'USER',
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) CHARACTER SET utf8mb4;
 
@@ -31,3 +33,7 @@ CREATE TABLE IF NOT EXISTS user_sessions (
 -- ALTER TABLE category_budgets DROP INDEX category;
 -- ALTER TABLE category_budgets ADD UNIQUE KEY uq_budgets_user_category (user_id, category);
 -- ALTER TABLE category_budgets ADD CONSTRAINT fk_budgets_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
+
+-- If users already exists without role / is_active, add them safely (existing users become active USER accounts):
+-- ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER';
+-- ALTER TABLE users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE;

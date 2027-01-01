@@ -38,25 +38,30 @@ public class Main {
         UserDAO userDao = new UserDAO(db);
         TransactionDAO dao = new TransactionDAO(db);
         BudgetDAO budgetDao = new BudgetDAO(db);
+        AdminDAO adminDao = new AdminDAO(db);
+        AdminAuthService adminAuthService = new AdminAuthService(adminDao);
         try {
             userDao.ensureSchema();
             budgetDao.ensureTableExists();
+            adminAuthService.initializeFromEnv();
             System.out.println("Database schema verified.");
-        } catch (SQLException e) {
-            System.err.println("Failed to verify or migrate database schema.");
-            System.err.println("Error (" + e.getErrorCode() + "): " + e.getMessage());
+        } catch (SQLException | IllegalArgumentException | IllegalStateException e) {
+            System.err.println("Failed to verify schema or initialize admin account.");
+            System.err.println("Error: " + e.getMessage());
             System.exit(1);
         }
 
         // 3. Start web server and register auth middleware before all protected API routes.
         boolean secureCookie = Boolean.parseBoolean(envOrDefault("COOKIE_SECURE", "false"));
         AuthController authController = new AuthController(userDao, secureCookie);
+        AdminController adminController = new AdminController(adminDao, adminAuthService, userDao, secureCookie);
         TransactionController controller = new TransactionController(dao, db);
         BudgetController budgetController = new BudgetController(budgetDao);
         ReportController reportController = new ReportController(dao, budgetDao, new ReportPdfGenerator());
 
         Javalin app = Javalin.create(config -> config.staticFiles.add("/public"));
         authController.registerRoutes(app);
+        adminController.registerRoutes(app);
         controller.registerRoutes(app);
         budgetController.registerRoutes(app);
         reportController.registerRoutes(app);
@@ -64,6 +69,7 @@ public class Main {
 
         System.out.println("Finora server running at http://" + host + ":" + port
                 + " (COOKIE_SECURE=" + secureCookie + ")");
+        System.out.println("Admin portal: http://" + host + ":" + port + "/admin-login.html");
         System.out.println("Database health check: http://" + host + ":" + port + "/api/health");
     }
 

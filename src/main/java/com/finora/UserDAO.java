@@ -30,6 +30,8 @@ public class UserDAO {
             "    name VARCHAR(100) NOT NULL," +
             "    email VARCHAR(255) NOT NULL UNIQUE," +
             "    password_hash VARCHAR(100) NOT NULL," +
+            "    role VARCHAR(20) NOT NULL DEFAULT 'USER'," +
+            "    is_active BOOLEAN NOT NULL DEFAULT TRUE," +
             "    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP" +
             ")";
 
@@ -72,11 +74,24 @@ public class UserDAO {
     public void ensureSchema() throws SQLException {
         try (Connection conn = db.getConnection()) {
             execute(conn, CREATE_USERS_SQL);
+            migrateUsersTable(conn);
             execute(conn, CREATE_SESSIONS_SQL);
             execute(conn, CREATE_TRANSACTIONS_SQL);
             migrateTransactionsTable(conn);
             migrateCategoryBudgetsTable(conn);
             deleteExpiredSessions(conn);
+        }
+    }
+
+    private void migrateUsersTable(Connection conn) throws SQLException {
+        if (!tableExists(conn, "users")) {
+            return;
+        }
+        if (!columnExists(conn, "users", "role")) {
+            execute(conn, "ALTER TABLE users ADD COLUMN role VARCHAR(20) NOT NULL DEFAULT 'USER'");
+        }
+        if (!columnExists(conn, "users", "is_active")) {
+            execute(conn, "ALTER TABLE users ADD COLUMN is_active BOOLEAN NOT NULL DEFAULT TRUE");
         }
     }
 
@@ -121,7 +136,7 @@ public class UserDAO {
     }
 
     public User createUser(String name, String normalizedEmail, String passwordHash) throws SQLException {
-        String sql = "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO users (name, email, password_hash, role, is_active) VALUES (?, ?, ?, 'USER', TRUE)";
         try (Connection conn = db.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             stmt.setString(1, name);
@@ -135,7 +150,7 @@ public class UserDAO {
                     id = keys.getLong(1);
                 }
             }
-            return new User(id, name, normalizedEmail);
+            return new User(id, name, normalizedEmail, User.ROLE_USER, true);
         } catch (SQLIntegrityConstraintViolationException e) {
             throw new DuplicateEmailException();
         } catch (SQLException e) {
@@ -147,7 +162,7 @@ public class UserDAO {
     }
 
     public Optional<UserWithPassword> findByEmail(String normalizedEmail) throws SQLException {
-        String sql = "SELECT id, name, email, password_hash FROM users WHERE email = ?";
+        String sql = "SELECT id, name, email, password_hash, role, is_active FROM users WHERE email = ?";
         try (Connection conn = db.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, normalizedEmail);
@@ -155,7 +170,13 @@ public class UserDAO {
                 if (!rs.next()) {
                     return Optional.empty();
                 }
-                User user = new User(rs.getLong("id"), rs.getString("name"), rs.getString("email"));
+                User user = new User(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("role"),
+                        rs.getBoolean("is_active")
+                );
                 return Optional.of(new UserWithPassword(user, rs.getString("password_hash")));
             }
         }
@@ -182,10 +203,10 @@ public class UserDAO {
         }
         String tokenHash = sha256Hex(rawToken);
         String sql =
-                "SELECT u.id, u.name, u.email " +
+                "SELECT u.id, u.name, u.email, u.role, u.is_active " +
                 "FROM user_sessions s " +
                 "JOIN users u ON u.id = s.user_id " +
-                "WHERE s.token_hash = ? AND s.expires_at > ?";
+                "WHERE s.token_hash = ? AND s.expires_at > ? AND u.role = 'USER' AND u.is_active = TRUE";
 
         try (Connection conn = db.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -195,7 +216,13 @@ public class UserDAO {
                 if (!rs.next()) {
                     return Optional.empty();
                 }
-                return Optional.of(new User(rs.getLong("id"), rs.getString("name"), rs.getString("email")));
+                return Optional.of(new User(
+                        rs.getLong("id"),
+                        rs.getString("name"),
+                        rs.getString("email"),
+                        rs.getString("role"),
+                        rs.getBoolean("is_active")
+                ));
             }
         }
     }

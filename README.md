@@ -16,6 +16,9 @@ finora/
     │   ├── User.java                  # Safe public user record (no password hash)
     │   ├── UserDAO.java               # Users, sessions & idempotent schema migration
     │   ├── AuthController.java        # Register, login, logout, BCrypt & session guard
+    │   ├── AdminDAO.java              # Admin stats, user management & read-only monitoring
+    │   ├── AdminAuthService.java      # ADMIN_PASSWORD bootstrap & BCrypt admin sessions
+    │   ├── AdminController.java       # Admin login/logout, page guard & /api/admin/* routes
     │   ├── Transaction.java           # Transaction model & validation
     │   ├── TransactionController.java # User-scoped Transaction REST API
     │   ├── TransactionDAO.java        # User-scoped Transaction JDBC CRUD & summaries
@@ -30,6 +33,10 @@ finora/
         ├── login.html
         ├── register.html
         ├── auth.js
+        ├── admin-login.html
+        ├── admin-dashboard.html
+        ├── admin.js
+        ├── admin.css
         ├── index.html
         ├── styles.css
         └── app.js
@@ -58,6 +65,19 @@ finora/
 - `HOST` — default `127.0.0.1` (local-only)
 - `PORT` — default `7070`
 - `COOKIE_SECURE` — default `false` for local HTTP (`true` only behind HTTPS)
+- `ADMIN_PASSWORD` — password for the separate `admin@finora.com` Admin Portal (BCrypt-hashed in MySQL, never hardcoded; 8–72 characters)
+
+### Running with Admin Portal (PowerShell)
+```powershell
+cd D:\finora\finora
+$env:DB_USER="root"
+$env:DB_PASSWORD="your_mysql_password"
+$env:ADMIN_PASSWORD="your_strong_admin_password"
+mvn compile exec:java
+```
+Open:
+- User App: http://127.0.0.1:7070
+- Admin Portal: http://127.0.0.1:7070/admin-login.html
 
 On startup, Finora verifies MySQL connectivity (`SELECT 1`), then safely runs idempotent `CREATE TABLE IF NOT EXISTS` and column/index migrations without deleting existing data.
 
@@ -81,6 +101,15 @@ On startup, Finora verifies MySQL connectivity (`SELECT 1`), then safely runs id
 | DELETE | `/api/budgets/{id}` | Delete a category budget |
 | GET | `/api/alerts?month=yyyy-MM` | Current-month (or given month) spending alerts vs budgets |
 | GET | `/api/reports/pdf?year=YYYY&month=MM` | Download monthly PDF financial report (also accepts `?month=yyyy-MM`) |
+| POST | `/api/admin/auth/login` | Admin login (`admin@finora.com`, separate `FINORA_ADMIN_SESSION` cookie) |
+| POST | `/api/admin/auth/logout` | Admin logout and clear admin session |
+| GET | `/api/admin/auth/me` | Verify current admin session |
+| GET | `/api/admin/stats` | Platform-wide user, transaction, income & expense statistics (admin only) |
+| GET | `/api/admin/users?search=` | List and search registered users (admin only) |
+| GET | `/api/admin/users/{id}` | Full read-only financial overview for a user (admin only) |
+| GET | `/api/admin/users/{id}/transactions` | Read-only transaction history for a user (admin only) |
+| GET | `/api/admin/users/{id}/budgets` | Read-only category budgets & alerts for a user (admin only) |
+| PUT | `/api/admin/users/{id}/status` | Activate or deactivate a user account without deleting records (admin only) |
 
 ## Downloadable PDF Financial Report
 - Click **Download PDF Report** in the Reports section, choose a month and year, and download a formatted A4 PDF report generated with OpenPDF (`2.0.3`, Java 17 compatible).

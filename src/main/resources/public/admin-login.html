@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Log in – Finora</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="admin.css"></head>
+<body class="auth-body">
+<section class="auth-card">
+  <span class="admin-badge">Admin Portal</span>
+  <div class="auth-brand">Finora</div>
+  <h1>Administrator Sign In</h1>
+  <p class="auth-sub">Restricted area for authorized Finora administrators only.</p>
+  <form id="adminLoginForm" class="auth-form" novalidate>
+    <label>Admin email<input name="email" type="email" autocomplete="username" placeholder="admin@finora.com" required></label>
+    <label>Admin password<input name="password" type="password" autocomplete="current-password" placeholder="Enter admin password" required></label>
+    <p id="adminAuthError" class="auth-error" role="alert"></p>
+    <button type="submit" id="adminAuthSubmit" class="primary auth-btn">Log in to Admin Portal</button>
+  </form>
+  <p class="auth-switch">Not an administrator? <a href="login.html">Go to User Login</a></p>
+</section>
+<script src="admin.js"></script></body></html>
